@@ -36,6 +36,7 @@ CREATE TABLE IF NOT EXISTS project_files (
     file_path VARCHAR(255),
     content LONGTEXT,
     language VARCHAR(50) NOT NULL,
+    is_directory BOOLEAN NOT NULL DEFAULT FALSE,
     project_id BIGINT NOT NULL,
     created_at DATETIME(6) NOT NULL,
     updated_at DATETIME(6) NOT NULL,
