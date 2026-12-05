@@ -1,0 +1,63 @@
+# Version Control Ignore
+
+# Operating System
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE and Editors
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+.classpath
+**/.classpath
+.project
+**/.project
+.settings/
+**/.settings/
+.factorypath
+**/.factorypath
+.metadata/
+**/.metadata/
+BackEnd/.metadata/
+.apt_generated
+.springBeans
+.sts4-cache
+*.sublime-project
+*.sublime-workspace
+
+# Maven / Java Build Outputs
+target/
+build/
+out/
+*.class
+*.jar
+*.war
+.mvn/wrapper/maven-wrapper.jar
+
+# Node / Frontend
+node_modules/
+dist/
+.vite/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.eslintcache
+
+# Environment Variables & Secrets
+.env
+.env.*
+!.env.example
+!**/.env.example
+*.pem
+*.key
+
+# Temporary Execution files & Logs
+temp-exec/
+temp_execution/
+temp_run/
+codecollab_exec_*/
+*.log

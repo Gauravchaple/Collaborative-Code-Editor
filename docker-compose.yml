@@ -1,0 +1,91 @@
+services:
+  # MySQL Database Service
+  mysql:
+    image: mysql:8.0
+    container_name: codecollab-mysql
+    restart: always
+    environment:
+      MYSQL_DATABASE: ${DB_NAME:-codecollab_db}
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD must be explicitly configured}
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p$$MYSQL_ROOT_PASSWORD"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - codecollab-network
+
+  # Spring Boot Backend Service
+  backend:
+    build:
+      context: ./BackEnd
+      dockerfile: Dockerfile
+    container_name: codecollab-backend
+    restart: always
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      SERVER_PORT: ${SERVER_PORT:-8080}
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_NAME: ${DB_NAME:-codecollab_db}
+      DB_USERNAME: ${DB_USERNAME:-root}
+      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD must be explicitly configured}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET must be set to a valid standard Base64 string decoding to at least 32 bytes}
+      JWT_EXPIRATION_MS: ${JWT_EXPIRATION_MS:-86400000}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost,http://localhost:5173}
+      DOCKER_ENABLED: ${DOCKER_ENABLED:-false}
+    ports:
+      - "8080:8080"
+    networks:
+      - codecollab-network
+
+  # React Frontend Service (Served via Nginx)
+  frontend:
+    build:
+      context: ./FrontEnd
+      dockerfile: Dockerfile
+    container_name: codecollab-frontend
+    restart: always
+    depends_on:
+      - backend
+    ports:
+      - "80:80"
+      - "5173:80"
+    networks:
+      - codecollab-network
+
+  # Isolated Sandbox Images for Execution Engine
+  sandbox-java:
+    build:
+      context: ./docker/java
+      dockerfile: Dockerfile
+    image: codecollab-java:latest
+    profiles: ["sandbox"]
+
+  sandbox-python:
+    build:
+      context: ./docker/python
+      dockerfile: Dockerfile
+    image: codecollab-python:latest
+    profiles: ["sandbox"]
+
+  sandbox-cpp:
+    build:
+      context: ./docker/cpp
+      dockerfile: Dockerfile
+    image: codecollab-cpp:latest
+    profiles: ["sandbox"]
+
+volumes:
+  mysql_data:
+    driver: local
+
+networks:
+  codecollab-network:
+    driver: bridge
